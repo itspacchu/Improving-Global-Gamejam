@@ -51,7 +51,22 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.7113, 0.25, -7.32829)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5654, 0, 1.70496)
 
 [node name="PropCube3" parent="StaticBody3D" instance=ExtResource("2_vv5gy")]
-transform = Transform3D(3.0696, 0, 0, 0, 3.0696, 0, 0, 0, 3.0696, -5.59718, 1.29021, -10.8632)
+transform = Transform3D(3.0696, 0, 0, 0, 3.0696, 0, 0, 0, 3.0696, -5.59718, 1.29021, -7.84856)
+
+[node name="PropCube4" parent="StaticBody3D" instance=ExtResource("2_vv5gy")]
+transform = Transform3D(3.0696, 0, 0, 0, 3.0696, 0, 0, 0, 3.0696, -5.59718, 2.20997, -10.6952)
+
+[node name="PropCube5" parent="StaticBody3D" instance=ExtResource("2_vv5gy")]
+transform = Transform3D(3.0696, 0, 0, 0, 3.0696, 0, 0, 0, 3.0696, -5.59718, 2.89234, -13.6361)
+
+[node name="PropCube6" parent="StaticBody3D" instance=ExtResource("2_vv5gy")]
+transform = Transform3D(3.0696, 0, 0, 0, 3.0696, 0, 0, 0, 3.0696, -5.59718, 3.56858, -16.7376)
+
+[node name="PropCube7" parent="StaticBody3D" instance=ExtResource("2_vv5gy")]
+transform = Transform3D(3.0696, 0, 0, 0, 3.0696, 0, 0, 0, 3.0696, -5.59718, 3.96958, -19.4777)
+
+[node name="PropCube8" parent="StaticBody3D" instance=ExtResource("2_vv5gy")]
+transform = Transform3D(3.0696, 0, 0, 0, 3.0696, 0, 0, 0, 3.0696, -5.59718, 3.96958, -19.4777)
 
 [node name="PhyPlayerObject" parent="." instance=ExtResource("2_fp06w")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.70669, 0)

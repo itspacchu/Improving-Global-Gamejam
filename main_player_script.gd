@@ -21,6 +21,15 @@ func _unhandled_input(event):
 		camera.rotation.x = clamp(camera.rotation.x, -PI/2, PI/2)
 
 
+func handle_camera_tilt_on_wall(delta):
+	if($head/rshcast.is_colliding()):
+		$head/player_cam.rotation_degrees.z = lerp($head/player_cam.rotation_degrees.z,10.0,delta*20.0)
+	elif($head/lshcast.is_colliding()):
+		$head/player_cam.rotation_degrees.z = lerp($head/player_cam.rotation_degrees.z,-10.0,delta*20.0)
+	else:
+		$head/player_cam.rotation_degrees.z = lerp($head/player_cam.rotation_degrees.z,0.0,delta*5)
+	pass
+
 func _physics_process(delta):
 	if(Input.is_action_pressed("jump") and is_on_ground()):
 		_pid._reset_integral()
@@ -32,10 +41,14 @@ func _physics_process(delta):
 
 	var input_dir = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	var direction = ($head.transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
-	print(direction)
+	
+	if(!is_on_ground()):
+		direction/=3
+	
 	var tgt_velocity = direction * MAX_SPEED
 	var corrective_impulse = _pid.update(tgt_velocity - linear_velocity,delta) * 0.01
 	apply_central_impulse(corrective_impulse)
+	handle_camera_tilt_on_wall(delta)
 
 func is_on_ground():
 	return $bottom_collision.is_colliding()
