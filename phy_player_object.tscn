@@ -1,4 +1,6 @@
-[gd_scene load_steps=4 format=3 uid="uid://qehmn4ox5a8"]
+[gd_scene load_steps=6 format=3 uid="uid://qehmn4ox5a8"]
+
+[ext_resource type="Script" uid="uid://carmav1fyk57b" path="res://main_player_script.gd" id="1_8oknh"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_5nmsy"]
 
@@ -7,7 +9,14 @@
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mlk83"]
 albedo_color = Color(1, 0, 0, 1)
 
+[sub_resource type="BoxMesh" id="BoxMesh_5nmsy"]
+
 [node name="PhyPlayerObject" type="RigidBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+axis_lock_angular_x = true
+axis_lock_angular_y = true
+axis_lock_angular_z = true
+script = ExtResource("1_8oknh")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 shape = SubResource("CapsuleShape3D_5nmsy")
@@ -15,3 +24,27 @@ shape = SubResource("CapsuleShape3D_5nmsy")
 [node name="MeshInstance3D" type="MeshInstance3D" parent="."]
 mesh = SubResource("CapsuleMesh_8oknh")
 surface_material_override/0 = SubResource("StandardMaterial3D_mlk83")
+
+[node name="head" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="player_cam" type="Camera3D" parent="head"]
+transform = Transform3D(1, -7.47677e-08, 3.49246e-09, 1.01863e-10, 1, 1.00583e-07, -2.32831e-10, 0, 1, 9.70613e-09, 0.860362, 0)
+
+[node name="hand_pivot" type="Node3D" parent="head/player_cam"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.02599)
+
+[node name="hand_l" type="Node3D" parent="head/player_cam/hand_pivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0, 0)
+
+[node name="hand_r" type="Node3D" parent="head/player_cam/hand_pivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, 0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="head/player_cam/hand_pivot/hand_r"]
+transform = Transform3D(0.0580286, 0, 0, 0, 0.626222, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("BoxMesh_5nmsy")
+skeleton = NodePath("../..")
+
+[node name="bottom_collision" type="RayCast3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.976708, 0)
+target_position = Vector3(0, -0.1, 0)
