@@ -9,6 +9,16 @@ extends RigidBody3D
 @export var low_jump_multiplier = 2.0 
 @export var LOOK_ASSIST_FORCE = 40.0 
 @export var WALL_STICK_FORCE = 30.0 
+@export var WALL_ROTATION_CAMERA_DEGRESS = 30.0
+@export var MIN_WALL_RIDE_SPEED = 5.0 
+@export var GRAPPLE_MAX_DISTANCE = 75.0
+@export var GRAPPLE_PULL_FORCE = 160.0
+@export var GRAPPLE_MIN_DISTANCE = 5.0 
+@export var GRAPPLE_AIR_CONTROL = 20.0 
+
+var is_grappling = false
+var grapple_point: Vector3
+  
 
 const WALL_ASSIST_GRAVITY_COMPENSATION = 50.0
 
@@ -28,9 +38,9 @@ func _unhandled_input(event):
 
 func handle_camera_tilt_on_wall(delta):
 	if($head/rshcast.is_colliding()):
-		$head/player_cam.rotation_degrees.z = lerp($head/player_cam.rotation_degrees.z,10.0,delta*20.0)
+		$head/player_cam.rotation_degrees.z = lerp($head/player_cam.rotation_degrees.z,WALL_ROTATION_CAMERA_DEGRESS,delta*20.0)
 	elif($head/lshcast.is_colliding()):
-		$head/player_cam.rotation_degrees.z = lerp($head/player_cam.rotation_degrees.z,-10.0,delta*20.0)
+		$head/player_cam.rotation_degrees.z = lerp($head/player_cam.rotation_degrees.z,-WALL_ROTATION_CAMERA_DEGRESS,delta*20.0)
 	else:
 		$head/player_cam.rotation_degrees.z = lerp($head/player_cam.rotation_degrees.z,0.0,delta*5)
 	pass
@@ -40,15 +50,17 @@ func forward_speed_calc():
 
 func no_player_input_gravity_pushback(input_vec:Vector2):
 	if(not input_vec.length_squared() > 0 and !is_on_ground()): # Also check if not on ground
-		print("applying fake gravity...")
 		apply_central_force(Vector3.DOWN*4.5)
 
 func handle_particle_spawning(delta):
-	$head/Control/centerpls/speed_particles.emitting = forward_speed_calc() > 20 and !is_on_ground()
-	camera.fov = lerp(camera.fov,remap(forward_speed_calc(),0.0,40.0,70.0,120.0),delta*10)
+	$head/Control/centerpls/speed_particles.emitting = forward_speed_calc() > 25 and !is_on_ground()
+	camera.fov = lerp(camera.fov,remap(clamp(forward_speed_calc(),20,40),20.0,40.0,70.0,120.0),delta*10)
 		
 func handle_wall_ride_assisted_movement(delta, move_direction: Vector3, input_vec: Vector2) -> bool:
 	if is_on_ground() or input_vec.length_squared() == 0:
+		return false
+
+	if forward_speed_calc() < MIN_WALL_RIDE_SPEED:
 		return false
 
 	var r_cast: ShapeCast3D = $head/rshcast
@@ -56,20 +68,64 @@ func handle_wall_ride_assisted_movement(delta, move_direction: Vector3, input_ve
 	
 	if not (r_cast.is_colliding() or l_cast.is_colliding()):
 		return false
+		
 	var wall_normal = r_cast.get_collision_normal(0) if r_cast.is_colliding() else l_cast.get_collision_normal(0)
-
 	var dot = move_direction.dot(wall_normal)
 
 	if dot < -0.8:
 		return false
+
 	var stick_force = -wall_normal * WALL_STICK_FORCE
 	var look_direction_force = -camera.global_transform.basis.z * LOOK_ASSIST_FORCE
 	var total_force = (Vector3.UP * WALL_ASSIST_GRAVITY_COMPENSATION) + look_direction_force + stick_force
 	apply_central_force(total_force)
+	
 	bonus_speed_multiplier = lerp(bonus_speed_multiplier, SET_BONUS_SPEED, 10.0 * delta)
 	return true
 
+func handle_grapple(delta):
+	if Input.is_action_just_pressed("grapple"):
+		var collision_result = get_collision_point()
+		if collision_result:
+			var point = collision_result["position"]
+			if camera.global_position.distance_to(point) <= GRAPPLE_MAX_DISTANCE:
+				start_grapple(point)
+
+	if Input.is_action_just_released("grapple"):
+		stop_grapple()
+
+	if not is_grappling:
+		return
+
+	var current_distance = global_position.distance_to(grapple_point)
+	var direction_to_grapple = (grapple_point - global_position).normalized()
+
+
+	if current_distance > GRAPPLE_MIN_DISTANCE:
+		apply_central_force(direction_to_grapple * GRAPPLE_PULL_FORCE)
+
+	var input_dir = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
+	var control_direction = (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
+	apply_central_force(control_direction * GRAPPLE_AIR_CONTROL)
+
+
+func start_grapple(point: Vector3):
+	is_grappling = true
+	grapple_point = point
+	
+	apply_central_impulse(-camera.global_transform.basis.z * 10)
+
+
+func stop_grapple():
+	is_grappling = false
+
 func _physics_process(delta):
+	handle_grapple(delta)
+	# debug drawing stuff
+	DebugDraw2D.clear_texts()
+	DebugDraw2D.set_text("Debug")
+	DebugDraw2D.set_text("Speed : %.2f" % forward_speed_calc())
+	
 	if linear_velocity.y < 0:
 		apply_central_force(Vector3.DOWN * gravity_scale * (fall_multiplier - 1))
 	elif linear_velocity.y > 0 and not Input.is_action_pressed("jump"):
