@@ -87,9 +87,7 @@ func handle_grapple(delta):
 	if Input.is_action_just_pressed("grapple"):
 		var collision_result = get_collision_point()
 		if collision_result:
-			var point = collision_result["position"]
-			if camera.global_position.distance_to(point) <= GRAPPLE_MAX_DISTANCE:
-				start_grapple(point)
+			start_grapple(collision_result) 
 
 	if Input.is_action_just_released("grapple"):
 		stop_grapple()
@@ -112,7 +110,6 @@ func handle_grapple(delta):
 func start_grapple(point: Vector3):
 	is_grappling = true
 	grapple_point = point
-	
 	apply_central_impulse(-camera.global_transform.basis.z * 10)
 
 
@@ -174,14 +171,4 @@ func is_on_wall():
 		return 0
 
 func get_collision_point():
-	var mouse_pos = get_viewport().get_mouse_position()
-	var ray_length = 1000
-	var from = camera.project_ray_origin(mouse_pos)
-	var to = from + camera.project_ray_normal(mouse_pos) * ray_length
-	var space = get_world_3d().direct_space_state
-	var ray_query = PhysicsRayQueryParameters3D.new()
-	ray_query.from = from
-	ray_query.to = to
-	ray_query.collide_with_areas = false
-	var returnable:= space.intersect_ray(ray_query)			
-	return returnable
+	return $head/player_cam/grappleLookPoint/ShapeCast3D.get_collision_point(0)
