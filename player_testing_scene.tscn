@@ -1,7 +1,7 @@
 [gd_scene load_steps=14 format=3 uid="uid://gtxunm874j77"]
 
 [ext_resource type="Material" uid="uid://dgjiw8udooecr" path="res://addons/prototype_mini_bundle/M_prototype_dark.tres" id="1_acavs"]
-[ext_resource type="PackedScene" uid="uid://qehmn4ox5a8" path="res://addons/phy_player_object.tscn" id="2_fp06w"]
+[ext_resource type="PackedScene" uid="uid://qehmn4ox5a8" path="res://scenes/phy_player_object.tscn" id="2_fp06w"]
 [ext_resource type="PackedScene" uid="uid://0vmntyr615js" path="res://addons/prototype_mini_bundle/prop_cube.tscn" id="2_vv5gy"]
 [ext_resource type="PackedScene" uid="uid://c5hkhu8upxsf7" path="res://addons/prototype_mini_bundle/prop_cylinder.tscn" id="3_4yisd"]
 [ext_resource type="PackedScene" uid="uid://ciuwt2yj4hcu2" path="res://addons/prototype_mini_bundle/prop_prism.tscn" id="4_fy8fe"]

@@ -1,7 +1,7 @@
 [gd_scene load_steps=17 format=3 uid="uid://qehmn4ox5a8"]
 
-[ext_resource type="Script" uid="uid://carmav1fyk57b" path="res://scripts/main_player_script.gd" id="1_8oknh"]
-[ext_resource type="Script" uid="uid://bar20omglb2k" path="res://scripts/grapple_viz.gd" id="2_mlk83"]
+[ext_resource type="Script" uid="uid://carmav1fyk57b" path="res://scenes/scripts/main_player_script.gd" id="1_8oknh"]
+[ext_resource type="Script" uid="uid://bar20omglb2k" path="res://scenes/scripts/grapple_viz.gd" id="2_mlk83"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_5nmsy"]
 
