@@ -1,8 +1,7 @@
-[gd_scene load_steps=18 format=3 uid="uid://qehmn4ox5a8"]
+[gd_scene load_steps=17 format=3 uid="uid://qehmn4ox5a8"]
 
-[ext_resource type="Script" uid="uid://carmav1fyk57b" path="res://main_player_script.gd" id="1_8oknh"]
-[ext_resource type="Script" uid="uid://bar20omglb2k" path="res://grapple_viz.gd" id="2_mlk83"]
-[ext_resource type="Curve3D" uid="uid://dsunjfe65040w" path="res://mainCurve.tres" id="2_o5sdy"]
+[ext_resource type="Script" uid="uid://carmav1fyk57b" path="res://scripts/main_player_script.gd" id="1_8oknh"]
+[ext_resource type="Script" uid="uid://bar20omglb2k" path="res://scripts/grapple_viz.gd" id="2_mlk83"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_5nmsy"]
 
@@ -97,10 +96,6 @@ mesh = SubResource("BoxMesh_5nmsy")
 skeleton = NodePath("../..")
 
 [node name="grappleDrawPoint" type="Node3D" parent="head/player_cam/hand_pivot/hand_r"]
-
-[node name="Path3D" type="Path3D" parent="head/player_cam/hand_pivot/hand_r/grappleDrawPoint"]
-transform = Transform3D(1, 4.04766e-27, 0, -5.52202e-30, 1, 0, 0, 0, 1, 0, 0, -0.48181)
-curve = ExtResource("2_o5sdy")
 
 [node name="grappleLookPoint" type="Node3D" parent="head/player_cam"]
 transform = Transform3D(1, 4.04766e-27, 0, -5.52202e-30, 1, 0, 0, 0, 1, 1.59051e-10, 0, -0.68312)
