@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3 uid="uid://qehmn4ox5a8"]
+[gd_scene load_steps=15 format=3 uid="uid://qehmn4ox5a8"]
 
 [ext_resource type="Script" uid="uid://carmav1fyk57b" path="res://main_player_script.gd" id="1_8oknh"]
 
@@ -11,20 +11,59 @@ albedo_color = Color(1, 0, 0, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_5nmsy"]
 
-[sub_resource type="SphereShape3D" id="SphereShape3D_8oknh"]
-radius = 0.6
+[sub_resource type="BoxShape3D" id="BoxShape3D_8oknh"]
+size = Vector3(0.595, 0.59, 0.61)
+
+[sub_resource type="Gradient" id="Gradient_8oknh"]
+offsets = PackedFloat32Array(0)
+colors = PackedColorArray(1, 1, 1, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_mlk83"]
+gradient = SubResource("Gradient_8oknh")
+width = 3
+
+[sub_resource type="Curve" id="Curve_8oknh"]
+_data = [Vector2(0.35625, 0), 0.0, 0.0, 0, 0, Vector2(0.484375, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -4.19755, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_mlk83"]
+curve = SubResource("Curve_8oknh")
+
+[sub_resource type="Curve" id="Curve_o5sdy"]
+_data = [Vector2(0.159375, 0), 0.0, 1.94618, 0, 0, Vector2(1, 1), 0.352984, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_6jw04"]
+curve = SubResource("Curve_o5sdy")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_mlk83"]
+lifetime_randomness = 0.06
+particle_flag_align_y = true
+particle_flag_disable_z = true
+emission_shape = 1
+emission_sphere_radius = 300.0
+spread = 72.0
+gravity = Vector3(0, 0, 0)
+radial_accel_min = 1143.35
+radial_accel_max = 1234.0
+attractor_interaction_enabled = false
+scale_max = 2.51
+scale_curve = SubResource("CurveTexture_6jw04")
+alpha_curve = SubResource("CurveTexture_mlk83")
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_8oknh"]
 height = 0.1
 radius = 0.4
 
 [node name="PhyPlayerObject" type="RigidBody3D"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 collision_layer = 2
 collision_mask = 3
 axis_lock_angular_x = true
 axis_lock_angular_y = true
 axis_lock_angular_z = true
+gravity_scale = 10.0
+can_sleep = false
+freeze_mode = 1
 script = ExtResource("1_8oknh")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
@@ -35,7 +74,6 @@ mesh = SubResource("CapsuleMesh_8oknh")
 surface_material_override/0 = SubResource("StandardMaterial3D_mlk83")
 
 [node name="head" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="player_cam" type="Camera3D" parent="head"]
 transform = Transform3D(1, -7.47677e-08, 3.49246e-09, 1.01863e-10, 1, 1.00583e-07, -2.32831e-10, 0, 1, 9.70613e-09, 0.860362, 0)
@@ -55,16 +93,55 @@ mesh = SubResource("BoxMesh_5nmsy")
 skeleton = NodePath("../..")
 
 [node name="rshcast" type="ShapeCast3D" parent="head"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 0, 0)
-shape = SubResource("SphereShape3D_8oknh")
-target_position = Vector3(0.7, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 0.562444, 0.00818776)
+shape = SubResource("BoxShape3D_8oknh")
+target_position = Vector3(0.4, 0, 0)
 max_results = 1
 
 [node name="lshcast" type="ShapeCast3D" parent="head"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 0, 0)
-shape = SubResource("SphereShape3D_8oknh")
-target_position = Vector3(-0.7, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 0.562444, 0.00818776)
+shape = SubResource("BoxShape3D_8oknh")
+target_position = Vector3(-0.4, 0, 0)
 max_results = 1
+
+[node name="Control" type="Control" parent="head"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="centerpls" type="CenterContainer" parent="head/Control"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="speed_particles" type="GPUParticles2D" parent="head/Control/centerpls"]
+emitting = false
+amount = 120
+texture = SubResource("GradientTexture1D_mlk83")
+lifetime = 1.2
+speed_scale = 3.0
+fixed_fps = 60
+interpolate = false
+local_coords = true
+trail_enabled = true
+trail_lifetime = 0.45
+trail_sections = 2
+trail_section_subdivisions = 1
+process_material = SubResource("ParticleProcessMaterial_mlk83")
 
 [node name="bottom_collision_re" type="RayCast3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.976708, 0)
@@ -75,3 +152,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.86442, 0)
 shape = SubResource("CylinderShape3D_8oknh")
 target_position = Vector3(0, -0.1, 0)
 max_results = 1
+
+[node name="just_jumped" type="RayCast3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.04363, 0)
